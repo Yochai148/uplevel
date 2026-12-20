@@ -1,0 +1,70 @@
+/* UpLevel look "Neon Cyber" (21st.dev theme): near-black, neon green text accents, purple and cyan glow.
+   Loaded after the page's own styles, so it only overrides them: remove its <link> to go back to the old look. */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap');
+
+:root{--bg:#050505;--p:rgba(13,13,13,.86);--p2:#1a1a1a;--ln:#333;--tx:#fff;--mu:#9a9a9a;--gr:#00ff9f;--grd:#3d0a52;--am:#ffd23f;--rd:#ff003c;
+  --pu:#bc13fe;--cy:#00b8ff;--pk:#ff0055;--glow:0 0 20px 4px rgba(188,19,254,.55)}
+
+body{background:radial-gradient(900px 520px at 85% -10%,rgba(188,19,254,.18),transparent 60%),radial-gradient(800px 520px at -10% 110%,rgba(0,184,255,.14),transparent 55%),var(--bg);background-attachment:fixed}
+#root{position:relative;z-index:1}
+
+/* sharp corners, neon edges */
+.k,.box,.hero,.flag,.me,.btn,input,select,.su,.chips span,.pill,.demo,nav button,.login .box.lg,.bar,.bar i,.av,.lsw{border-radius:0!important}
+.k,.box{background:var(--p);border-color:#2a2a2a;backdrop-filter:blur(2px)}
+.k:hover,.box:hover{border-color:var(--pu);box-shadow:var(--glow)}
+.k:before{background:linear-gradient(90deg,var(--gr),var(--cy),var(--pu))}
+.k b{font-family:Orbitron,Heebo,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.06em;color:var(--gr);text-shadow:0 0 12px rgba(0,255,159,.45)}
+.k b.bad{color:var(--rd);text-shadow:0 0 12px rgba(255,0,60,.5)}
+h1,h2{color:#fff}
+h2{border-inline-start:3px solid var(--pu);padding-inline-start:8px}
+
+nav{background:linear-gradient(180deg,rgba(12,12,12,.94),rgba(5,5,5,.94));border-color:#2a2a2a}
+.logo{font-family:Orbitron,Heebo,sans-serif;letter-spacing:.1em;background:linear-gradient(90deg,var(--gr),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(0,255,159,.35))}
+nav button:hover{background:#151515;color:#fff}
+nav button.on{background:linear-gradient(90deg,#4a0b63,#2a0a3d);color:#fff;box-shadow:0 0 16px rgba(188,19,254,.55);border-inline-start:2px solid var(--pu)}
+.me{background:#101010}
+.av{color:#050505;background:linear-gradient(135deg,var(--gr),var(--cy))}
+.me small:before{background:var(--gr)}
+
+.hero{border:1px solid var(--pu);background:linear-gradient(120deg,rgba(74,11,99,.75) 0%,rgba(18,8,30,.7) 55%,rgba(0,40,60,.6) 100%);box-shadow:0 0 24px rgba(188,19,254,.35)}
+.hero p{color:#d9c8ff}
+.hero:after{background:radial-gradient(circle,rgba(0,255,159,.3),transparent 70%)}
+
+.btn{background:#2a0a3d;border-color:var(--pu);color:#fff}
+.btn:hover{background:#4a0b63;box-shadow:0 0 16px rgba(188,19,254,.6)}
+.btn.g{border-color:#333}
+.btn.g:hover{border-color:var(--cy);box-shadow:0 0 12px rgba(0,184,255,.45);background:#101010}
+.btn:focus-visible,nav button:focus-visible,.row:focus-visible,.flag:focus-visible,.tr:focus-visible,.th:focus-visible{outline-color:var(--cy)}
+input,select{background:#101010;border-color:#333}
+input:focus,select:focus{outline:1px solid var(--cy);border-color:var(--cy)}
+
+.bar{background:#1a1a1a}
+.bar i{background:linear-gradient(90deg,var(--pu),var(--cy),var(--gr));box-shadow:0 0 10px rgba(0,255,159,.45)}
+.flag{background:#101010}
+tr.row:hover,.mx tr.row:hover td:first-child{background:#141414}
+.mx th:first-child,.mx td:first-child{background:#0d0d0d}
+.demo{background:#1d1a05;border-color:#6b6420;color:var(--am)}
+#tip{background:#050505;border-color:var(--pu);box-shadow:0 0 12px rgba(188,19,254,.5)}
+
+/* charts and the drone are drawn with fixed colors: recolor them here */
+svg [fill="#6ee7a0"]{fill:var(--gr)}
+svg [stroke="#6ee7a0"]{stroke:var(--gr)}
+svg [fill="#1f5c3d"]{fill:#2a0a3d}
+svg [stroke="#2d343a"]{stroke:#2a2a2a}
+svg [fill="#8d98a1"]{fill:#9a9a9a}
+.drone svg{filter:drop-shadow(0 0 10px rgba(0,255,159,.6))}
+
+.login .box.lg{background:linear-gradient(180deg,rgba(16,16,16,.88),rgba(8,8,8,.88));border:1px solid var(--pu);box-shadow:0 0 40px rgba(188,19,254,.35),0 20px 60px rgba(0,0,0,.6)}
+.chips span{background:#101010;border-color:#333}
+.su{background:rgba(5,5,5,.6)}
+.su summary{color:var(--gr)}
+
+/* moving dots behind the top of every page (fx.js draws them) */
+#bgfx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.75;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 30%,transparent 80%);mask-image:linear-gradient(180deg,#000 0%,#000 30%,transparent 80%)}
+body.on-login #bgfx{-webkit-mask-image:none;mask-image:none}
+
+/* data cards come in one after another */
+main.fx .k{animation:rise .5s both}
+main.fx .k:nth-child(2){animation-delay:.1s}main.fx .k:nth-child(3){animation-delay:.2s}main.fx .k:nth-child(4){animation-delay:.3s}
+main.fx .k:nth-child(5){animation-delay:.4s}main.fx .k:nth-child(6){animation-delay:.5s}
