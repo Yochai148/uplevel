@@ -25,7 +25,7 @@ nav button.on{background:var(--grd);color:#fff}
 main{padding:24px 28px;min-width:0}
 h1{font-size:24px;margin:0 0 4px;font-weight:800}h2{font-size:17px;margin:0 0 10px}
 .sub{color:var(--mu);margin:0 0 20px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}.kf{display:flex;flex-wrap:wrap}.kf .k{flex:1 1 170px}.agw{width:calc(50% - 7px)}@media(max-width:820px){.agw{width:100%}}
 .k{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:14px}
 .k b{display:block;font-size:30px;font-weight:800;color:var(--gr);line-height:1.1}.k span{color:var(--mu);font-size:13px}
 .k b.bad{color:var(--rd)}
@@ -202,7 +202,7 @@ return;
 }
 var me = S.data.me, isT = S.data.role == 'trainee';
 if (isT && S.view != 'learn' && S.view != 'team') S.view = 'mine';
-var items = isT ? [['mine', '🏠 האזור שלי'], ['team', '🛩 הצוות שלי'], ['learn', '📚 לומדה']] : [['dash', '📊 לוח בקרה'], ['ros', '👥 חניכים'], ['trk', '🏁 מסלולים'], ['alr', '🔔 התראות'], ['team', '💬 צוותים'], ['learn', '📚 לומדה']];
+var items = isT ? [['mine', '🏠 האזור שלי'], ['team', '🛩 ' + (me.squad ? 'צוות ' + e(String(me.squad).trim().replace(/^צוות\s+/, '')) : 'הצוות שלי')], ['learn', '📚 לומדה']] : [['dash', '📊 לוח בקרה'], ['ros', '👥 חניכים'], ['trk', '🏁 מסלולים'], ['alr', '🔔 התראות'], ['team', '💬 צוותים'], ['learn', '📚 לומדה']];
 var nav = '<div class="logo">UpLevel FPV</div><div class="me"><span class="av">' + e(first(me.name).charAt(0)) + '</span><div><b>' + e(me.name) + '</b><small>מחובר · ' + (isT ? 'חניך' : e(me.role || 'מדריך')) + '</small></div></div>' + items.map(function (x) { return '<button class="' + (S.view == x[0] || (S.view == 'card' && x[0] == 'ros') ? 'on' : '') + '" onclick="go(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') +
 '<div class="who">' + (isT ? (me.squad ? 'צוות ' + e(me.squad) : 'חניך') : (me.squads.length ? 'צוותים: ' + e(me.squads.join(', ')) : 'כל הצוותים')) + (isT ? '' : squadFilter()) +
 '<p><button class="btn g" onclick="load()">רענון</button> <button class="btn g" onclick="setRemember(false);signOut()">יציאה</button></p></div>';
@@ -268,27 +268,27 @@ function verNum(v) { var p = String(v || '').split('-')[0].split('.'); return (+
 function agSt(t) {
 var a = t.agent;
 if (!a) return { k: 'na', t: 'אין מידע', c: 'mu', o: 1 };
-if (!a.at) return a.v ? { k: 'old', t: 'גרסה ישנה', c: 'mu', o: 2 } : { k: 'none', t: 'לא חוברה', c: 'warn', o: 0 };
-if (a.st != 'off' && a.ageMin <= 15) return a.st == 'rec' ? { k: 'on', t: '● מקליטה עכשיו', c: 'bad', o: 5 } : { k: 'on', t: '● פועלת', c: 'ok', o: 4 };
-return { k: 'off', t: '○ לא פועלת', c: 'mu', o: 3 };
+if (!a.at) return a.v ? { k: 'old', t: 'גרסה ישנה', c: 'mu', o: 2 } : { k: 'none', t: 'לא מחובר', c: 'warn', o: 0 };
+if (a.st != 'off' && a.ageMin <= 15) return a.st == 'rec' ? { k: 'on', t: '● מקליט עכשיו', c: 'bad', o: 5 } : { k: 'on', t: '● פועל', c: 'ok', o: 4 };
+return { k: 'off', t: '○ לא פועל', c: 'mu', o: 3 };
 }
 function agSeen(a) { return a.ageMin < 2 ? 'עכשיו' : a.ageMin < 60 ? 'לפני ' + a.ageMin + ' דקות' : ago(a.at); }
 function agNew(a) { return a && a.latest && verNum(a.latest) > verNum(a.v) ? a.latest : ''; }
 var AG_NOTE = { 'update-blocked': 'Windows חסם את העדכון האחרון', 'update-failed': 'העדכון האחרון לא הצליח' };
 function agLine(t) {
 var s = agSt(t), a = t.agent || {};
-return '<p class="sub">תוכנת המעקב: <b class="' + s.c + '">' + s.t + '</b>' + (a.at ? ' · נראתה לאחרונה ' + agSeen(a) : '') + (a.v ? ' · גרסה <span dir="ltr">' + e(a.v) + '</span>' : '') + (agNew(a) ? ' · <span class="warn">יש גרסה חדשה ' + e(a.latest) + '</span>' : '') + (AG_NOTE[a.note] ? ' · <span class="warn">' + AG_NOTE[a.note] + '</span>' : '') + '</p>';
+return '<p class="sub">חיבור לסימולטור: <b class="' + s.c + '">' + s.t + '</b>' + (a.at ? ' · נראה לאחרונה ' + agSeen(a) : '') + (a.v ? ' · גרסה <span dir="ltr">' + e(a.v) + '</span>' : '') + (agNew(a) ? ' · <span class="warn">יש גרסה חדשה ' + e(a.latest) + '</span>' : '') + (AG_NOTE[a.note] ? ' · <span class="warn">' + AG_NOTE[a.note] + '</span>' : '') + '</p>';
 }
 function agBox(t) {
 var s = agSt(t), a = t.agent || {}, up = agNew(a), link = a.os == 'win' && verNum(a.v) >= verNum(LINK_FROM), busy = S.agWait, txt, b = '';
 if (s.k == 'on') txt = a.st == 'rec' ? 'הטיסה שלך מוקלטת עכשיו.' : 'הטיסה הבאה שלך תירשם.';
-else if (s.k == 'off') txt = 'נראתה לאחרונה ' + agSeen(a) + '. כל עוד התוכנה כבויה, <b>הטיסות שלך לא נרשמות</b>.';
-else if (s.k == 'none') txt = 'עוד לא חיברת את תוכנת המעקב, ולכן <b>הטיסות שלך לא נרשמות</b>. הקישור והקוד האישי נמצאים במייל שקיבלת.';
+else if (s.k == 'off') txt = 'נראה לאחרונה ' + agSeen(a) + '. כל עוד החיבור כבוי, <b>הטיסות שלך לא נרשמות</b>.';
+else if (s.k == 'none') txt = 'החיבור לסימולטור עוד לא הותקן, ולכן <b>הטיסות שלך לא נרשמות</b>. הקישור והקוד האישי נמצאים במייל שקיבלת.';
 else txt = 'הגרסה שלך לא מדווחת לאתר אם היא פועלת.';
-if (s.k == 'off' && link) b += '<button class="btn" onclick="agGo(\'start\')"' + (busy ? ' disabled' : '') + '>הפעל את התוכנה</button> ';
+if (s.k == 'off' && link) b += '<button class="btn" onclick="agGo(\'start\')"' + (busy ? ' disabled' : '') + '>הפעל את החיבור</button> ';
 if (up && link) b += '<button class="btn" onclick="agGo(\'update\')"' + (busy || a.st == 'rec' && s.k == 'on' ? ' disabled' : '') + '>עדכן את התוכנה לגרסה ' + e(up) + '</button>';
 if (up && !link && a.os != 'mac' && !/Mac/.test(navigator.platform)) b += '<button class="btn" onclick="agDownload()"' + (busy ? ' disabled' : '') + '>הורד את גרסה ' + e(up) + '</button>';
-return '<div class="box" id="ag"><h2>תוכנת המעקב: <span class="' + s.c + '">' + s.t + '</span></h2><p style="margin:0">' + txt + (a.v ? ' <span class="mu">גרסה <span dir="ltr">' + e(a.v) + '</span>' + (up ? '' : a.latest ? ', מעודכנת' : '') + '</span>' : '') + '</p>' +
+return '<div class="box" id="ag"><h2>חיבור לסימולטור: <span class="' + s.c + '">' + s.t + '</span></h2><p style="margin:0">' + txt + (a.v ? ' <span class="mu">גרסה <span dir="ltr">' + e(a.v) + '</span>' + (up ? '' : a.latest ? ', מעודכנת' : '') + '</span>' : '') + '</p>' +
 (AG_NOTE[a.note] && !S.agMsg ? '<p class="warn" style="margin:8px 0 0">' + AG_NOTE[a.note] + '. הגרסה הקודמת ממשיכה לעבוד.</p>' : '') + (b ? '<p style="margin:12px 0 0">' + b + '</p>' : '') + '<p role="status" style="margin:8px 0 0" class="' + (S.agCls || 'mu') + '">' + (S.agMsg || '') + '</p></div>';
 }
 function agShow(msg, cls) { S.agMsg = msg; S.agCls = cls; var el = document.getElementById('ag'); if (el) el.outerHTML = agBox(S.data.mine); }
@@ -305,7 +305,7 @@ if (!S.data || S.data.role != 'trainee') { S.agWait = false; return; }
 agAsk('agent').then(function (d) { if (d.ok) S.data.mine.agent = d.agent; }, function () {}).then(function () {
 if (!S.data) { S.agWait = false; return; }
 var a = S.data.mine.agent, heard = a.at > from, done = what == 'update' ? heard && verNum(a.v) >= verNum(target) : heard && agSt(S.data.mine).k == 'on';
-if (done) { S.agWait = false; agShow(what == 'update' ? '✓ התוכנה עודכנה ופועלת.' : '✓ התוכנה פועלת.', 'ok'); return; }
+if (done) { S.agWait = false; agShow(what == 'update' ? '✓ התוכנה עודכנה והחיבור פועל.' : '✓ החיבור פועל.', 'ok'); return; }
 if (what == 'update' && heard && AG_NOTE[a.note]) { S.agWait = false; agShow(AG_NOTE[a.note] + '. הגרסה הקודמת ממשיכה לעבוד. פנה למדריך.', 'bad'); return; }
 if (Date.now() > end) { S.agWait = false; agShow('לא התקבלה תשובה מהתוכנה. ודא שאתה במחשב שבו היא מותקנת ושאישרת לדפדפן לפתוח אותה, ונסה שוב.', 'bad'); return; }
 again();
@@ -335,7 +335,7 @@ function rosCols() {
 return [['name', 'שם', function (t) { return t.name; }, 1], ['squad', 'צוות', function (t) { return t.squad || null; }, 1],
 ['week', 'דקות השבוע (יעד ' + fmtM(S.data.goal) + ')', function (t) { return t.weekH; }, -1], null, ['total', 'סה"כ דקות', function (t) { return t.totalH; }, -1],
 ['resets', 'איפוסים לדקה (30 יום)', function (t) { return t.resetsPerMin; }, -1], ['last', 'טיסה אחרונה', function (t) { return t.last ? new Date(t.last).getTime() : null; }, -1],
-['ag', 'תוכנה', function (t) { return agSt(t).o; }, -1],
+['ag', 'חיבור', function (t) { return agSt(t).o; }, -1],
 ['state', 'מצב', function (t) { var a = alerts(t); return a.length + (a.some(function (x) { return x[0] == 'r'; }) ? 1000 : 0); }, -1]];
 }
 function sortBy(k) {
@@ -432,7 +432,7 @@ return x.lap || x.race ? '<td class="ok">' + (x.race ? '✓✓ מירוץ' : '�
 }).join('');
 return '<h1>מסלולים</h1><p class="sub">מי סיים הקפה או מירוץ בכל מסלול. לחיצה על שורה פותחת כרטיס חניך.</p><div class="box">' +
 (cols.length ? '<div class="tw"><table class="mx"><tr><th>חניך</th><th>הושלמו</th>' + cols.map(function (c) { var n = trackName(c.name); return '<th><span dir="ltr">' + e(n.name) + '</span><small dir="ltr">' + e(n.env) + '</small></th>'; }).join('') + '</tr>' + rows + '</table></div>' : '<p class="mu">עוד אין טיסות במצב מירוץ.</p>') +
-'<p class="mu" style="margin:12px 0 0;font-size:13px">✓✓ סיים מירוץ · ✓ סיים הקפה, עם זמן ההקפה הטובה · ניסה = טס במסלול בלי שנרשם סיום. נספרות רק טיסות במצב מירוץ (Race). סיומים מלפני התקנת התוכנה לא מופיעים.</p></div>';
+'<p class="mu" style="margin:12px 0 0;font-size:13px">✓✓ סיים מירוץ · ✓ סיים הקפה, עם זמן ההקפה הטובה · ניסה = טס במסלול בלי שנרשם סיום. נספרות רק טיסות במצב מירוץ (Race). סיומים מלפני התקנת החיבור לסימולטור לא מופיעים.</p></div>';
 }
 function flagText(f) { return String(f).replace(/סשן/g, 'אימון'); }
 function recentTable(t, staff) {
@@ -445,16 +445,15 @@ return '<tr><td>' + dt(s.start) + '</td><td>' + fmt1(s.airMin) + '</td><td>' + f
 function mine() {
 var d = S.data, t = d.mine, left = Math.max(0, mins(d.goal) - mins(t.weekH)), met = metGoal(t);
 var msg = met ? '<span class="ok">✓ עמדת ביעד השבועי. כל הכבוד!</span>' : 'נשארו לך <b>' + fmt1(left) + '</b> דקות באוויר כדי לעמוד ביעד השבוע.';
-return hero('טיסה אחרונה ' + ago(t.last) + ' · עודכן ' + dt(d.now)) + agBox(t) +
+return hero('טיסה אחרונה ' + ago(t.last) + ' · עודכן ' + dt(d.now)) +
 '<div class="box"><h2>היעד השבועי שלך</h2><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>' + msg + '</span><b><span dir="ltr">' + fmtM(t.weekH) + ' / ' + fmtM(d.goal) + '</span> דקות</b></div><div class="bar" style="height:12px"><i style="width:' + Math.min(100, t.weekH / d.goal * 100) + '%"></i></div></div>' +
-'<div class="kpis"><div class="k"><b>' + fmtM(t.weekH) + '</b><span>דקות באוויר השבוע (יעד ' + fmtM(d.goal) + ')</span></div>' +
-'<div class="k"><b>' + fmtM(d.classAvgWeekH) + '</b><span>ממוצע המחזור השבוע בדקות (' + d.classSize + ' חניכים, בלי שמות)</span></div>' +
+'<div class="kpis kf"><div class="k"><b>' + fmtM(t.weekH) + '</b><span>דקות באוויר השבוע (יעד ' + fmtM(d.goal) + ')</span></div>' +
 '<div class="k"><b>' + fmtM(t.totalH) + '</b><span>דקות באוויר בסך הכול</span></div>' +
 '<div class="k"><b>' + (t.resetsPerMin == null ? '-' : t.resetsPerMin) + '</b><span>איפוסים לדקה באוויר (30 יום). פחות = טוב יותר</span></div>' +
 '<div class="k"><b>' + doneCount(t) + '</b><span>מסלולים שהשלמת</span></div><div class="k"><b>' + doneCount(t, 'race') + '</b><span>מירוצים שלמים</span></div></div>' +
 '<div class="box"><h2>המסלולים שלי</h2>' + trackList(t, true) + '</div>' +
 '<div class="grid2"><div class="box"><h2>הדקות שלי לפי יום (14 ימים)</h2>' + weekChart(t) + '</div><div class="box"><h2>זמן באוויר לפי אתגר</h2>' + chList(t) + '</div></div>' +
-'<div class="box"><h2>הטיסות האחרונות שלי</h2>' + recentTable(t, false) + '</div>';
+'<div class="box"><h2>הטיסות האחרונות שלי</h2>' + recentTable(t, false) + '</div><div class="agw">' + agBox(t) + '</div>';
 }
 function alr() {
 var red = [], amb = [];
