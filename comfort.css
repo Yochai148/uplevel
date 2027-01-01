@@ -153,3 +153,5 @@ html.hc svg [fill="#8d98a1"]{fill:#e2e2e2}html.hc svg [stroke="#2d343a"]{stroke:
   .trk{align-items:flex-start}
 }
 @media(prefers-reduced-motion:reduce){.hero:after{animation:none}}
+/* medium screens: the trainee table fits without scrolling sideways */
+@media(min-width:641px) and (max-width:1320px){#rost th,#rost td{padding:9px 5px}#rost .bar{min-width:50px}#rost td small{display:block}main{padding:20px 16px}}
