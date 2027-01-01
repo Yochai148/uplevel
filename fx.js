@@ -3,7 +3,8 @@
 // 2. Numbers in the data cards (.k b) count up from 0 when a page opens.
 // Both stop for people who ask for reduced motion. Remove the <script src="fx.js"> line to turn them off.
 (function () {
-  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // reduced motion in the system, or the calm setting in the site (comfort.js)
+  function still() { return CF.still(); }
 
   // ---------- moving dots
   function dots() {
@@ -51,12 +52,12 @@
     }
     function frame(t) { gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(uT, t); gl.drawArrays(gl.POINTS, 0, N * N); }
     size();
-    window.addEventListener('resize', function () { size(); if (still) frame(7); });
-    if (still) { frame(7); return; }
-    var t0 = performance.now(), run = true;
-    document.addEventListener('visibilitychange', function () { run = !document.hidden; if (run) requestAnimationFrame(loop); });
-    function loop(now) { if (!run) return; frame((now - t0) / 1000); requestAnimationFrame(loop); }
-    requestAnimationFrame(loop);
+    window.addEventListener('resize', function () { size(); if (still()) frame(7); else wake(); });
+    var t0 = performance.now(), on = false;
+    document.addEventListener('visibilitychange', wake);
+    function wake() { if (!on && !document.hidden && !still()) { on = true; requestAnimationFrame(loop); } }
+    function loop(now) { if (document.hidden || still()) { on = false; return; } frame((now - t0) / 1000); requestAnimationFrame(loop); }
+    frame(7); wake();
   }
 
   // ---------- counting numbers: the first number in the text runs from 0 to its value, the rest stays as is
@@ -74,7 +75,7 @@
         return v.toLocaleString('en-US', { minimumFractionDigits: p.dec, maximumFractionDigits: p.dec, useGrouping: p.group });
       });
     }
-    var dur = 3000, start = null;
+    var dur = 900, start = null;
     el.style.minWidth = el.offsetWidth + 'px';
     show(0);
     setTimeout(function () {
@@ -92,13 +93,13 @@
   }, { threshold: 0.3 }) : null;
   function scan() {
     document.body.classList.toggle('on-login', !!document.querySelector('.login'));
-    if (still) return;
+    if (still()) return;
     var cards = document.querySelectorAll('main.fx .k b:not([data-tk])');
     for (var i = 0; i < cards.length; i++) {
       var b = cards[i];
       b.setAttribute('data-tk', '1');
-      b.dataset.tkDelay = String(i * 200);
-      if (io) io.observe(b); else tick(b, i * 200);
+      b.dataset.tkDelay = String(i * 60);
+      if (io) io.observe(b); else tick(b, i * 60);
     }
   }
 

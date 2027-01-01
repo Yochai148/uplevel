@@ -29,7 +29,8 @@ function loginSteps() {
     '@media(prefers-reduced-motion:reduce){.osd i{animation:none}}';
   document.head.appendChild(st);
 
-  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // reduced motion in the system, or the calm setting in the site (comfort.js)
+  function still() { return CF.still(); }
   var box, cv, g, rec, spd, W, H, dpr, z = 0, speed = 1.6, mode = '', last = 0, raf = 0, t0 = 0, secs = -1;
   var GAP = 9, FAR = 40;
 
@@ -41,7 +42,7 @@ function loginSteps() {
     document.body.appendChild(box);
     cv = box.querySelector('canvas'); g = cv.getContext('2d');
     rec = box.querySelector('.a span'); spd = box.querySelector('.c span');
-    window.addEventListener('resize', function () { if (mode) { size(); if (still) draw(); } });
+    window.addEventListener('resize', function () { if (mode) { size(); if (still()) draw(); else wake(); } });
     document.addEventListener('visibilitychange', wake);
   }
   function size() {
@@ -75,7 +76,7 @@ function loginSteps() {
 
   function loop(now) {
     raf = 0;
-    if (!mode || document.hidden) return;
+    if (!mode || document.hidden || still()) return;
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (mode === 'fly') speed += 42 * dt;
     z += speed * dt;
@@ -84,7 +85,7 @@ function loginSteps() {
     if (s !== secs) { secs = s; rec.textContent = ('0' + Math.floor(s / 60) % 100).slice(-2) + ':' + ('0' + s % 60).slice(-2); spd.textContent = String(38 + Math.round(Math.sin(s * 0.7) * 5)); }
     raf = requestAnimationFrame(loop);
   }
-  function wake() { if (mode && !still && !document.hidden && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function wake() { if (mode && !still() && !document.hidden && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
 
   function show() {
     if (!box) build();
@@ -93,7 +94,7 @@ function loginSteps() {
   }
   function hide() { mode = ''; box.className = ''; }
   function leave() {
-    if (still || document.hidden) return hide();
+    if (still() || document.hidden) return hide();
     mode = 'fly'; box.className = 'fly';
     setTimeout(function () { if (mode === 'fly') hide(); }, 900);
   }

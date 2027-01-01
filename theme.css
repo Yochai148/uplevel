@@ -1,6 +1,5 @@
 /* UpLevel look "Neon Cyber" (21st.dev theme): near-black, neon green text accents, purple and cyan glow.
    Loaded after the page's own styles, so it only overrides them: remove its <link> to go back to the old look. */
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap');
 
 :root{--bg:#050505;--p:rgba(13,13,13,.86);--p2:#1a1a1a;--ln:#333;--tx:#fff;--mu:#9a9a9a;--gr:#00ff9f;--grd:#3d0a52;--am:#ffd23f;--rd:#ff003c;
   --pu:#bc13fe;--cy:#00b8ff;--pk:#ff0055;--glow:0 0 20px 4px rgba(188,19,254,.55)}

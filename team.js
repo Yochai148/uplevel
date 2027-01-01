@@ -112,7 +112,7 @@ function teamInner() {
   var d = TM.d, staff = S.data.role != 'trainee', sq = d ? d.squad : S.data.me.squad;
   var h = '<h1>' + (staff ? '💬 צוותים' : sq ? '🛩 צוות ' + e(sq) : '🛩 הצוות שלי') + '</h1>';
   if (TM.err) return h + '<p class="bad">' + TM.err + '</p><p><button class="btn g" onclick="TM.err=\'\';teamLoad()">נסה שוב</button></p>';
-  if (!d) return h + '<p class="mu">טוען...</p>';
+  if (!d) return h + '<p class="ldr mu" role="status">טוען...</p>';
   if (!d.squad) return h + '<p class="mu">' + (staff ? 'אין עדיין צוותים עם חניכים.' : 'עוד לא שובצת לצוות. כשהמדריך ישבץ אותך, יופיעו כאן החדשות והצ\'אט של הצוות.') + '</p>';
   h += '<p class="sub">' + (staff ? 'הפיד והצ\'אט של כל צוות. רק החניכים של הצוות ומדריכי הצוות רואים אותם.' : 'רק חברי הצוות והמדריכים רואים את מה שנכתב כאן.') + '</p>';
   if (staff && d.squads.length > 1) h += '<div class="bar-row">' + d.squads.map(function (s, i) { return '<button class="btn' + (s == d.squad ? '' : ' g') + '" onclick="teamPick(' + i + ')">צוות ' + e(s) + '</button>'; }).join('') + '</div>';
@@ -128,7 +128,7 @@ function teamFeed(d) {
     var next = p.stage + 1, head = p.stage >= d.stageMax ? (p.mine ? 'סיימת' : 'סיים/ה') + ' את כל ' + d.stageMax + ' השלבים!' : (p.mine ? 'עברת' : 'עבר/ה') + ' לשלב ' + next + '!';
     var reacts = d.emoji.map(function (em) {
       var n = p.react[em] || 0, on = p.mineReact.indexOf(em) >= 0;
-      return '<button class="tre' + (on ? ' on' : '') + '" aria-pressed="' + on + '" title="' + (on ? 'בטל' : 'הוסף') + '" onclick="teamDo(\'teamReply\',{postId:\'' + p.id + '\',kind:\'emoji\',emoji:\'' + em + '\'})">' + em + (n ? ' <b>' + n + '</b>' : '') + '</button>';
+      return '<button class="tre' + (on ? ' on' : '') + '" aria-pressed="' + on + '" title="' + (on ? 'בטל' : 'הוסף') + '" aria-label="תגובת ' + em + (n ? ', ' + n : '') + '" onclick="teamDo(\'teamReply\',{postId:\'' + p.id + '\',kind:\'emoji\',emoji:\'' + em + '\'})">' + em + (n ? ' <b>' + n + '</b>' : '') + '</button>';
     }).join('');
     var com = p.comments.map(function (c) {
       return '<div class="tcm"><b>' + e(c.name) + (c.staff ? ' <span class="pill">מדריך</span>' : '') + '</b> <span class="tx">' + e(c.text) + '</span> <small class="mu">' + teamWhen(c.at) + '</small>' + teamDel('comment', c) + '</div>';
@@ -152,12 +152,12 @@ function teamDel2(kind, id) { if (confirm(kind == 'post' ? 'למחוק את הה
 function teamChat(d) {
   var staff = S.data.role != 'trainee';
   var list = d.chat.map(function (m) {
-    var blk = staff && m.email && !m.staff ? ' <button class="tx-x" title="' + (m.blocked ? 'בטל חסימה' : 'חסום מכתיבה') + '" onclick="teamBlock(\'' + e(m.email) + '\',' + !m.blocked + ')">' + (m.blocked ? '🔓' : '🚫') + '</button>' : '';
+    var blk = staff && m.email && !m.staff ? ' <button class="tx-x" title="' + (m.blocked ? 'בטל חסימה' : 'חסום מכתיבה') + '" aria-label="' + (m.blocked ? 'בטל חסימה של ' : 'חסום מכתיבה את ') + e(m.name) + '" onclick="teamBlock(\'' + e(m.email) + '\',' + !m.blocked + ')">' + (m.blocked ? '🔓' : '🚫') + '</button>' : '';
     return '<div class="tmsg' + (m.mine ? ' own' : '') + (m.staff ? ' st' : '') + '"><div><b>' + e(m.name) + '</b>' + (m.blocked ? ' <small class="bad">חסום</small>' : '') + ' <small class="mu">' + teamWhen(m.at) + '</small>' + teamDel('chat', m) + blk + '</div><div class="tx">' + e(m.text) + '</div></div>';
   }).join('');
   var k = 'chat:' + d.squad, out = TM.out[k];
   if (out) list += '<div class="tmsg own tout"><div><small class="mu">' + TEAM_DOTS + '</small></div><div class="tx">' + e(out) + '</div></div>';
-  var box = '<div class="tlog" id="tchat">' + (list || '<p class="mu">עוד אין הודעות. אפשר להתחיל!</p>') + '</div>';
+  var box = '<div class="tlog" id="tchat" tabindex="0" role="region" aria-label="הודעות הצוות">' + (list || '<p class="mu">עוד אין הודעות. אפשר להתחיל!</p>') + '</div>';
   if (d.blocked) return box + '<p class="warn">המדריך חסם אותך מכתיבה בצ\'אט ובתגובות. אפשר עדיין לקרוא ולהוסיף אימוג\'י.</p>';
   return box + '<div class="tin"><textarea id="tmsg" data-k="' + e(k) + '" oninput="teamType(this)" rows="2" maxlength="500" placeholder="כתוב הודעה לצוות... (Enter שולח, Shift+Enter שורה חדשה)" aria-label="הודעה לצוות" onkeydown="if(event.key==\'Enter\'&&!event.shiftKey){event.preventDefault();teamPost()}">' + e(TM.draft[k]) + '</textarea><button class="btn"' + (out ? ' disabled' : '') + ' onclick="teamPost()">' + (out ? TEAM_DOTS : 'שלח') + '</button></div>';
 }
@@ -178,7 +178,7 @@ function teamMembers(d, staff) {
   if (!d.members.length) return '';
   return '<div class="box"><h2>👥 חברי הצוות</h2><div class="tmem">' + d.members.map(function (m) {
     return '<span class="pill">' + e(m.name) + (m.me ? ' (אני)' : '') + ' · ' + teamStageName(m.stage) + (staff && m.blocked ? ' · <span class="bad">חסום</span>' : '') +
-      (staff ? ' <button class="tx-x" title="' + (m.blocked ? 'בטל חסימה' : 'חסום מכתיבה') + '" onclick="teamBlock(\'' + e(m.email) + '\',' + !m.blocked + ')">' + (m.blocked ? '🔓' : '🚫') + '</button>' : '') + '</span>';
+      (staff ? ' <button class="tx-x" title="' + (m.blocked ? 'בטל חסימה' : 'חסום מכתיבה') + '" aria-label="' + (m.blocked ? 'בטל חסימה של ' : 'חסום מכתיבה את ') + e(m.name) + '" onclick="teamBlock(\'' + e(m.email) + '\',' + !m.blocked + ')">' + (m.blocked ? '🔓' : '🚫') + '</button>' : '') + '</span>';
   }).join('') + '</div>' + (staff ? '' : teamAvg()) + (staff ? '<p class="mu" style="margin:10px 0 0;font-size:13px">🚫 חוסם חניך מכתיבה בצ\'אט ובתגובות של הצוות (קריאה ואימוג\'י נשארים). 🔓 מבטל. מעבר שלב מאשרים בכרטיס החניך.</p>' : '') + '</div>';
 }
 
